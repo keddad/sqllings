@@ -26,7 +26,17 @@ pub fn execute_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Vec<Js
 
     // 3. Run the SQL file
     let user_sql = fs::read_to_string(sql_to_run)?;
-    let mut stmt = conn.prepare(&user_sql)?;
+    
+    // For exec, we might want to support multiple statements too, but we need to return results
+    // Let's assume the last statement is the one we want results from, or just use prepare if it's one.
+    // To keep it simple, we'll try to prepare. If it fails due to multiple, we use execute_batch but we can't show rows.
+    let mut stmt = match conn.prepare(&user_sql) {
+        Ok(s) => s,
+        Err(_) => {
+            conn.execute_batch(&user_sql)?;
+            return Ok(vec![]);
+        }
+    };
 
     let column_count = stmt.column_count();
     let column_names: Vec<String> = stmt.column_names().into_iter().map(|s| s.to_string()).collect();
@@ -79,20 +89,21 @@ pub fn verify_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Verific
         return Ok(VerificationResult::Failure("The SQL file is empty.".to_string()));
     }
 
-    // We execute it and catch errors
-    let mut stmt = match conn.prepare(&user_sql) {
-        Ok(s) => s,
-        Err(e) => {
-            return Ok(VerificationResult::Failure(format!("SQL error: {}.", e)));
-        }
-    };
-
-    let column_count = stmt.column_count();
-    let column_names: Vec<String> = stmt.column_names().into_iter().map(|s| s.to_string()).collect();
-
-    // Check if we have expected.json
+    // Logic: 
+    // If expected.json exists, it's a SELECT exercise. Use prepare + query_map.
+    // If not, it's a DML exercise. Use execute_batch.
     let expected_path = exercise.internal_path.join("expected.json");
     if expected_path.exists() {
+        let mut stmt = match conn.prepare(&user_sql) {
+            Ok(s) => s,
+            Err(e) => {
+                return Ok(VerificationResult::Failure(format!("SQL error: {}.", e)));
+            }
+        };
+
+        let column_count = stmt.column_count();
+        let column_names: Vec<String> = stmt.column_names().into_iter().map(|s| s.to_string()).collect();
+
         if column_count == 0 {
             return Ok(VerificationResult::Failure("The query did not return any columns. Did you write a SELECT statement?".to_string()));
         }
@@ -126,9 +137,10 @@ pub fn verify_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Verific
             )));
         }
     } else {
-        // If no expected.json, just execute (maybe it's an INSERT/UPDATE)
-        stmt.finalize()?; // We need to drop the statement to let other scripts run
-        conn.execute_batch(&user_sql)?;
+        // DML Exercise
+        if let Err(e) = conn.execute_batch(&user_sql) {
+            return Ok(VerificationResult::Failure(format!("SQL error: {}.", e)));
+        }
     }
 
     // 4. Verify DML changes with state_check.sql and expected_state.json
