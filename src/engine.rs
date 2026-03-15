@@ -83,7 +83,7 @@ pub fn verify_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Verific
     let mut stmt = match conn.prepare(&user_sql) {
         Ok(s) => s,
         Err(e) => {
-            return Ok(VerificationResult::Failure(format!("SQL error: {}. Did you forget to write the query?", e)));
+            return Ok(VerificationResult::Failure(format!("SQL error: {}.", e)));
         }
     };
 
