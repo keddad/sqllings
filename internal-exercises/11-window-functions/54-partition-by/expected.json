@@ -1,0 +1,9 @@
+[
+  {"department": "Sales", "employee_name": "Charlie", "amount": 2500.0, "dept_rank": 1},
+  {"department": "Sales", "employee_name": "Charlie", "amount": 2000.0, "dept_rank": 2},
+  {"department": "Sales", "employee_name": "David", "amount": 1500.0, "dept_rank": 3},
+  {"department": "Software", "employee_name": "Alice", "amount": 1800.0, "dept_rank": 1},
+  {"department": "Software", "employee_name": "Alice", "amount": 1500.0, "dept_rank": 2},
+  {"department": "Software", "employee_name": "Bob", "amount": 1200.0, "dept_rank": 3},
+  {"department": "Software", "employee_name": "Bob", "amount": 1200.0, "dept_rank": 3}
+]

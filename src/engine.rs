@@ -27,9 +27,6 @@ pub fn execute_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Vec<Js
     // 3. Run the SQL file
     let user_sql = fs::read_to_string(sql_to_run)?;
     
-    // For exec, we might want to support multiple statements too, but we need to return results
-    // Let's assume the last statement is the one we want results from, or just use prepare if it's one.
-    // To keep it simple, we'll try to prepare. If it fails due to multiple, we use execute_batch but we can't show rows.
     let mut stmt = match conn.prepare(&user_sql) {
         Ok(s) => s,
         Err(_) => {
@@ -84,14 +81,10 @@ pub fn verify_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Verific
     // 3. Run the SQL file (user's or answer.sql)
     let user_sql = fs::read_to_string(sql_to_run)?;
     
-    // Check if the SQL is empty or just whitespace/comments
     if user_sql.trim().is_empty() {
         return Ok(VerificationResult::Failure("The SQL file is empty.".to_string()));
     }
 
-    // Logic: 
-    // If expected.json exists, it's a SELECT exercise. Use prepare + query_map.
-    // If not, it's a DML exercise. Use execute_batch.
     let expected_path = exercise.internal_path.join("expected.json");
     if expected_path.exists() {
         let mut stmt = match conn.prepare(&user_sql) {
@@ -137,7 +130,6 @@ pub fn verify_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Verific
             )));
         }
     } else {
-        // DML Exercise
         if let Err(e) = conn.execute_batch(&user_sql) {
             return Ok(VerificationResult::Failure(format!("SQL error: {}.", e)));
         }
@@ -148,8 +140,18 @@ pub fn verify_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Verific
     let expected_state_path = exercise.internal_path.join("expected_state.json");
 
     if state_check_path.exists() && expected_state_path.exists() {
-        let state_sql = fs::read_to_string(&state_check_path)?;
-        let mut state_stmt = conn.prepare(&state_sql)?;
+        let state_sql_full = fs::read_to_string(&state_check_path)?;
+        
+        // Split state_sql by semicolon to support multiple statements
+        // We'll run all but the last one as execute_batch, and the last one as a query.
+        let mut statements: Vec<&str> = state_sql_full.trim().split(';').map(|s| s.trim()).filter(|s| !s.is_empty()).collect();
+        let last_stmt_str = statements.pop().ok_or_else(|| anyhow::anyhow!("Empty state_check.sql"))?;
+        
+        for stmt_str in statements {
+            conn.execute_batch(stmt_str)?;
+        }
+
+        let mut state_stmt = conn.prepare(last_stmt_str)?;
         let state_column_count = state_stmt.column_count();
         let state_column_names: Vec<String> = state_stmt.column_names().into_iter().map(|s| s.to_string()).collect();
 

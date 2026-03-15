@@ -23,6 +23,8 @@ enum Commands {
     Exec { name: Option<String> },
     /// Show a hint for an exercise
     Hint { name: Option<String> },
+    /// Reset progress for an exercise or all
+    Reset { name: Option<String> },
 }
 
 fn main() -> Result<()> {
@@ -32,16 +34,17 @@ fn main() -> Result<()> {
 
     match cli.command {
         Some(Commands::List) => {
-            println!("{:<30} {:<15} {:<10}", "NAME", "TOPIC", "STATUS");
-            println!("{}", "-".repeat(55));
+            println!("{:<30} {:<25} {:<10}", "NAME", "TOPIC", "STATUS");
+            println!("{}", "-".repeat(70));
             for ex in &exercises {
                 let status = if progress::is_solved(&progress_data, &ex.name) {
                     "✅ Solved".green()
                 } else {
                     "❌ Pending".red()
                 };
-                println!("{:<30} {:<15} {:<10}", ex.name, ex.topic, status);
+                println!("{:<30} {:<25} {:<10}", ex.name, ex.topic, status);
             }
+            print_summary(&exercises, &progress_data);
         }
         Some(Commands::Verify { name }) => {
             let target = match name {
@@ -71,7 +74,7 @@ fn main() -> Result<()> {
             match engine::execute_exercise(target, &target.path) {
                 Ok(results) => {
                     if results.is_empty() {
-                        println!("No rows returned.");
+                        println!("No rows returned. (This is normal for DML like INSERT/UPDATE/DELETE)");
                     } else {
                         let first = results.first().unwrap().as_object().unwrap();
                         let headers: Vec<String> = first.keys().cloned().collect();
@@ -118,13 +121,31 @@ fn main() -> Result<()> {
                 println!("No hint available for this exercise.");
             }
         }
+        Some(Commands::Reset { name }) => {
+            match name {
+                Some(n) => {
+                    if progress_data.solved.contains(&n) {
+                        progress_data.solved.retain(|x| x != &n);
+                        println!("Reset progress for exercise: {}", n.yellow());
+                        progress::save_progress(&progress_data)?;
+                    } else {
+                        println!("Exercise {} was not marked as solved.", n.red());
+                    }
+                }
+                None => {
+                    println!("{}", "Error: Please specify the name of the exercise to reset.".red());
+                    println!("Usage: ./sqllings reset <NAME>");
+                }
+            }
+        }
         None => {
+            print_summary(&exercises, &progress_data);
             if let Some(next) = find_next_unsolved(&exercises, &progress_data) {
-                println!("Next exercise to solve: {}", next.name.blue().bold());
+                println!("\nNext exercise to solve: {}", next.name.blue().bold());
                 println!("Topic: {}", next.topic);
                 println!("Path: {}", next.path.display());
             } else {
-                println!("{}", "All exercises solved! 🎉".green().bold());
+                println!("\nAll exercises solved.");
             }
         }
     }
@@ -134,4 +155,12 @@ fn main() -> Result<()> {
 
 fn find_next_unsolved<'a>(exercises: &'a [models::Exercise], progress: &models::Progress) -> Option<&'a models::Exercise> {
     exercises.iter().find(|e| !progress::is_solved(progress, &e.name))
+}
+
+fn print_summary(exercises: &[models::Exercise], progress: &models::Progress) {
+    let total = exercises.len();
+    let solved = progress.solved.len();
+    let percentage = if total > 0 { (solved as f32 / total as f32) * 100.0 } else { 0.0 };
+    
+    println!("\nProgress: {} / {} exercises solved ({:.1}%)", solved, total, percentage);
 }

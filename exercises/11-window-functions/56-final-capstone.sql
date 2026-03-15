@@ -1,0 +1,10 @@
+-- FINAL CAPSTONE
+-- Task: Design a self-auditing product inventory system.
+-- 1. Create a table 'products' (id INTEGER PRIMARY KEY, name TEXT, stock INTEGER).
+-- 2. Create a table 'inventory_log' (product_id INTEGER, change_amount INTEGER, timestamp TEXT DEFAULT (datetime('now'))).
+-- 3. Create a TRIGGER 'trig_log_stock_change' that fires AFTER an UPDATE on the 'stock' column of 'products'.
+-- 4. The trigger should calculate the change (NEW.stock - OLD.stock) and insert it into 'inventory_log'.
+-- 5. Initialize the system: 
+--    - INSERT a product: 'Laptop', stock: 10
+--    - UPDATE its stock to 15.
+-- Write your queries below (separated by semicolons):
