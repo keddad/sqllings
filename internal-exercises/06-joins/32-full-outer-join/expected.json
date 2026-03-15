@@ -1,0 +1,6 @@
+[
+  {"dept": null, "emp": "Charlie"},
+  {"dept": "Engineering", "emp": "Alice"},
+  {"dept": "Marketing", "emp": null},
+  {"dept": "Sales", "emp": "Bob"}
+]

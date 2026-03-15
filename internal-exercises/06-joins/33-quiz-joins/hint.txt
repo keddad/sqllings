@@ -1,0 +1,1 @@
+Chain LEFT JOINS together to ensure no customer is left out. Use SUM(price) and GROUP BY name.

@@ -1,0 +1,7 @@
+[
+  {"name": "Alice Smith", "product_name": "Laptop"},
+  {"name": "Alice Smith", "product_name": "Mouse"},
+  {"name": "Alice Smith", "product_name": "Keyboard"},
+  {"name": "Bob Johnson", "product_name": "Phone"},
+  {"name": "Charlie Brown", "product_name": "Headphones"}
+]

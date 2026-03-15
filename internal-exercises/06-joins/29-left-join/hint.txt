@@ -1,0 +1,1 @@
+A LEFT JOIN returns all rows from the left table (customers), and matched rows from the right table (orders). If no match exists, it returns NULL.

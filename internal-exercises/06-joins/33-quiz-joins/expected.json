@@ -1,0 +1,6 @@
+[
+  {"name": "Alice Smith", "total_spent": 1300.0},
+  {"name": "Bob Johnson", "total_spent": 800.0},
+  {"name": "Charlie Brown", "total_spent": 150.0},
+  {"name": "David Wilson", "total_spent": null}
+]

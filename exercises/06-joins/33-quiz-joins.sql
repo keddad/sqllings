@@ -1,0 +1,16 @@
+-- Table: customers
+-- Columns: id (INTEGER), name (TEXT), city (TEXT)
+-- Table: orders
+-- Columns: id (INTEGER), customer_id (INTEGER), order_date (TEXT)
+-- Table: order_items
+-- Columns: id (INTEGER), order_id (INTEGER), product_name (TEXT), price (REAL)
+
+-- QUIZ: Relational Mastery
+-- Produce a "Total Customer Spend Report".
+-- Select:
+--   1. The 'name' of each customer.
+--   2. The total sum of 'price' they have spent (alias as 'total_spent').
+-- Use a LEFT JOIN so that customers with ZERO orders are still in the list (their spend should be NULL or 0).
+-- Group by the customer name.
+-- Sort by 'total_spent' in DESCENDING order.
+-- Write your query below:

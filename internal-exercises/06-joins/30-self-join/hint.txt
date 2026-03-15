@@ -1,0 +1,1 @@
+To join a table to itself, you MUST use aliases to distinguish the two instances. SELECT ... FROM table AS t1 JOIN table AS t2 ON t1.fk = t2.pk;

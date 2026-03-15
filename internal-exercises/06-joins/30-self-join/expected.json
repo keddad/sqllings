@@ -1,0 +1,5 @@
+[
+  {"employee": "Bob", "manager": "Alice"},
+  {"employee": "Charlie", "manager": "Alice"},
+  {"employee": "David", "manager": "Bob"}
+]
