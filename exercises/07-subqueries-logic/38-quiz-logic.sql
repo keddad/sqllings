@@ -1,0 +1,17 @@
+-- Table: students (id, name, gpa)
+-- Table: courses (id, title, credits)
+-- Table: enrollments (student_id, course_id, grade)
+
+-- QUIZ: Logic and Subqueries
+-- Generate a "Course Enrollment Status Report".
+-- Select:
+--   1. The course 'title'.
+--   2. The number of students enrolled in that course (aliased as 'student_count').
+--   3. A column 'popularity' based on 'student_count':
+--      - 'High' if student_count >= 3
+--      - 'Medium' if student_count >= 2
+--      - 'Low' otherwise.
+-- Group by course title.
+-- Sort by 'student_count' in DESCENDING order.
+-- Write your query below:
+-- Hint: You can use a subquery in the FROM clause or join and group.

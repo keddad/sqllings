@@ -1,0 +1,7 @@
+[
+  {"name": "Alice", "gpa": 3.8, "honor_roll": "Magna Cum Laude"},
+  {"name": "Bob", "gpa": 2.5, "honor_roll": "None"},
+  {"name": "Charlie", "gpa": 3.9, "honor_roll": "Summa Cum Laude"},
+  {"name": "David", "gpa": 3.2, "honor_roll": "None"},
+  {"name": "Eve", "gpa": 2.8, "honor_roll": "None"}
+]

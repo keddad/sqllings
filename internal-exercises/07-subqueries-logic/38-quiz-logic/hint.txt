@@ -1,0 +1,1 @@
+You need to use a LEFT JOIN to include all courses, then GROUP BY title and use COUNT and CASE.

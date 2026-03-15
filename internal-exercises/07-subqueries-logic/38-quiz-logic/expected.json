@@ -1,0 +1,5 @@
+[
+  {"title": "Computer Science", "student_count": 3, "popularity": "High"},
+  {"title": "Mathematics", "student_count": 3, "popularity": "High"},
+  {"title": "History", "student_count": 2, "popularity": "Medium"}
+]

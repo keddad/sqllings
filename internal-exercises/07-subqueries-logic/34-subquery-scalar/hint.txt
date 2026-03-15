@@ -1,0 +1,1 @@
+A scalar subquery returns a single value. Example: WHERE col > (SELECT AVG(col) FROM ...);
