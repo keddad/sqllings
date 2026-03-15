@@ -1,0 +1,1 @@
+To optimize a query with multiple WHERE conditions, a composite (multi-column) index is best. The order usually follows the most selective column first.

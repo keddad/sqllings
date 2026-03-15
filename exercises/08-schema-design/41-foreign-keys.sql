@@ -1,0 +1,9 @@
+-- Task: Create a table named 'posts' with cascading deletes.
+-- Columns:
+--   1. id: INTEGER, PRIMARY KEY
+--   2. user_id: INTEGER, NOT NULL
+--   3. content: TEXT, NOT NULL
+-- Constraints:
+--   - user_id should be a FOREIGN KEY referencing 'users(id)'.
+--   - If a user is DELETED from the 'users' table, all their 'posts' should be automatically DELETED (CASCADE).
+-- Write your query below:

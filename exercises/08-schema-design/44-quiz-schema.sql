@@ -1,0 +1,12 @@
+-- QUIZ: Schema Design
+-- Design a small library system.
+-- Task: Create TWO tables:
+--   1. 'authors':
+--      - id: INTEGER, PRIMARY KEY
+--      - name: TEXT, NOT NULL
+--   2. 'books':
+--      - id: INTEGER, PRIMARY KEY
+--      - author_id: INTEGER, NOT NULL, FOREIGN KEY referencing authors(id)
+--      - title: TEXT, NOT NULL
+--   3. Create an INDEX named 'idx_book_title' on the 'title' column of the 'books' table.
+-- Write your queries below (separated by semicolons):

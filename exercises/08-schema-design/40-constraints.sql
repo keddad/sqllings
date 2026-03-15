@@ -1,0 +1,6 @@
+-- Task: Create a table named 'users' with the following constraints:
+--   1. id: INTEGER, PRIMARY KEY
+--   2. username: TEXT, NOT NULL, UNIQUE
+--   3. email: TEXT, NOT NULL, UNIQUE
+--   4. age: INTEGER
+-- Write your query below:

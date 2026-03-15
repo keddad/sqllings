@@ -1,0 +1,7 @@
+-- Task: Create a table named 'books'.
+-- Columns:
+--   1. id (INTEGER)
+--   2. title (TEXT)
+--   3. author (TEXT)
+--   4. published_year (INTEGER)
+-- Write your query below:
