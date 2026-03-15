@@ -1,0 +1,7 @@
+[
+  {"name": "Laptop", "price": 999.99},
+  {"name": "Smartphone", "price": 699.0},
+  {"name": "Coffee Maker", "price": 49.5},
+  {"name": "Desk Chair", "price": 150.0},
+  {"name": "Water Bottle", "price": 12.0}
+]

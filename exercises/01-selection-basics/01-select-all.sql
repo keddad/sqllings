@@ -1,0 +1,2 @@
+-- Use the * wildcard to select ALL columns from the 'products' table.
+-- Write your query below:

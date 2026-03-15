@@ -1,0 +1,7 @@
+[
+  {"product_name": "Laptop", "units_in_stock": 50},
+  {"product_name": "Smartphone", "units_in_stock": 100},
+  {"product_name": "Coffee Maker", "units_in_stock": 20},
+  {"product_name": "Desk Chair", "units_in_stock": 10},
+  {"product_name": "Water Bottle", "units_in_stock": 200}
+]

@@ -1,0 +1,1 @@
+Use the 'AS' keyword: SELECT column AS new_name FROM table;

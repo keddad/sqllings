@@ -1,0 +1,8 @@
+-- QUIZ: Selection Basics
+-- Generate an "Inventory Value Report".
+-- Select:
+--   1. 'name' aliased as 'product_name'
+--   2. 'price'
+--   3. 'stock'
+--   4. Calculate (price * stock) and alias it as 'total_value'
+-- Write your query below:

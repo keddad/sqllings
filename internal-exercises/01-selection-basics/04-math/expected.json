@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Laptop",
+    "new_price": 1099.989,
+    "price": 999.99
+  },
+  {
+    "name": "Smartphone",
+    "new_price": 768.9000000000001,
+    "price": 699.0
+  },
+  {
+    "name": "Coffee Maker",
+    "new_price": 54.45,
+    "price": 49.5
+  },
+  {
+    "name": "Desk Chair",
+    "new_price": 165.0,
+    "price": 150.0
+  },
+  {
+    "name": "Water Bottle",
+    "new_price": 13.200000000000001,
+    "price": 12.0
+  }
+]

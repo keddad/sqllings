@@ -1,0 +1,7 @@
+[
+  {"product_name": "Laptop", "price": 999.99, "stock": 50, "total_value": 49999.5},
+  {"product_name": "Smartphone", "price": 699.0, "stock": 100, "total_value": 69900.0},
+  {"product_name": "Coffee Maker", "price": 49.5, "stock": 20, "total_value": 990.0},
+  {"product_name": "Desk Chair", "price": 150.0, "stock": 10, "total_value": 1500.0},
+  {"product_name": "Water Bottle", "price": 12.0, "stock": 200, "total_value": 2400.0}
+]

@@ -1,0 +1,1 @@
+You can use operators like *, +, -, / in the SELECT list. Example: SELECT col * 1.5 FROM table;
