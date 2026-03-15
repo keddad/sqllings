@@ -1,0 +1,6 @@
+[
+  {"name": "alice", "email": "alice@personal.com", "content": "Party time!"},
+  {"name": "alice", "email": "alice@work.com", "content": "Coffee break"},
+  {"name": "alice", "email": "alice@work.com", "content": "Working hard"},
+  {"name": "bob", "email": "bob@home.com", "content": "SQL is cool"}
+]
