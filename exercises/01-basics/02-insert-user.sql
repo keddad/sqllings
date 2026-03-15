@@ -1,0 +1,2 @@
+-- INSERT a new user named 'Charlie' with age 35 into the 'users' table.
+-- Write your query below:
