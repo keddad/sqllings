@@ -15,8 +15,13 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// List all exercises and their status
     List,
+    /// Verify an exercise
     Verify { name: Option<String> },
+    /// Run the exercise's SQL and show output
+    Exec { name: Option<String> },
+    /// Show a hint for an exercise
     Hint { name: Option<String> },
 }
 
@@ -53,6 +58,49 @@ fn main() -> Result<()> {
                 }
                 VerificationResult::Failure(msg) => {
                     println!("{} {}", "Failure:".red().bold(), msg);
+                }
+            }
+        }
+        Some(Commands::Exec { name }) => {
+            let target = match name {
+                Some(n) => exercises.iter().find(|e| e.name == n).ok_or_else(|| anyhow!("Exercise not found: {}", n))?,
+                None => find_next_unsolved(&exercises, &progress_data).ok_or_else(|| anyhow!("No pending exercises!"))?,
+            };
+
+            println!("Executing {} against setup database...", target.name.blue());
+            match engine::execute_exercise(target, &target.path) {
+                Ok(results) => {
+                    if results.is_empty() {
+                        println!("No rows returned.");
+                    } else {
+                        let first = results.first().unwrap().as_object().unwrap();
+                        let headers: Vec<String> = first.keys().cloned().collect();
+                        
+                        for h in &headers {
+                            print!("{:<20} ", h.bold().cyan());
+                        }
+                        println!();
+                        println!("{}", "-".repeat(headers.len() * 21));
+
+                        for row in results {
+                            let obj = row.as_object().unwrap();
+                            for h in &headers {
+                                let val = obj.get(h).unwrap();
+                                let formatted = match val {
+                                    serde_json::Value::Null => "NULL".to_string(),
+                                    serde_json::Value::Bool(b) => b.to_string(),
+                                    serde_json::Value::Number(n) => n.to_string(),
+                                    serde_json::Value::String(s) => s.clone(),
+                                    _ => "...".to_string(),
+                                };
+                                print!("{:<20} ", formatted);
+                            }
+                            println!();
+                        }
+                    }
+                }
+                Err(e) => {
+                    println!("{} {}", "SQL error:".red().bold(), e);
                 }
             }
         }
