@@ -1,0 +1,11 @@
+-- Table: employees
+-- Columns: id (INTEGER), first_name (TEXT), last_name (TEXT), email (TEXT), department (TEXT), hire_date (TEXT)
+
+-- QUIZ: Functions & Nulls
+-- Create a "Clean Employee Report".
+-- Select:
+--   1. Combine trimmed first_name, a space, and trimmed last_name. Alias as 'full_name'.
+--   2. The 'email', but if it's NULL, use 'INTERNAL'. Alias as 'contact'.
+--   3. The 'hire_date', but only the 'YYYY-MM' part. Alias as 'hire_month'.
+-- Sort by 'hire_month' in ASCENDING order.
+-- Write your query below:

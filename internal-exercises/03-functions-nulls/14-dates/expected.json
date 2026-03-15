@@ -1,0 +1,5 @@
+[
+  {"first_name": "John", "last_name": "Doe", "hire_year": "2023"},
+  {"first_name": "Michael", "last_name": "Brown", "hire_year": "2023"},
+  {"first_name": "  Tom ", "last_name": "Hardy ", "hire_year": "2023"}
+]

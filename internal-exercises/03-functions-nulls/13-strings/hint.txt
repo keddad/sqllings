@@ -1,0 +1,1 @@
+Use TRIM(column) to remove spaces and UPPER(column) for uppercase.

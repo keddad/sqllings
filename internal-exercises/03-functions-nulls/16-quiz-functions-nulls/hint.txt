@@ -1,0 +1,1 @@
+In SQLite, use || for string concatenation. Use strftime('%Y-%m', ...) for year and month.

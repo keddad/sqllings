@@ -1,0 +1,8 @@
+[
+  {"full_name": "Anna Lee", "contact": "anna.lee@example.com", "hire_month": "2020-09"},
+  {"full_name": "Sarah Wilson", "contact": "INTERNAL", "hire_month": "2021-05"},
+  {"full_name": "Jane Smith", "contact": "INTERNAL", "hire_month": "2022-11"},
+  {"full_name": "John Doe", "contact": "john.doe@example.com", "hire_month": "2023-01"},
+  {"full_name": "Tom Hardy", "contact": "tom@hardy.com", "hire_month": "2023-02"},
+  {"full_name": "Michael Brown", "contact": "michael@company.org", "hire_month": "2023-03"}
+]
