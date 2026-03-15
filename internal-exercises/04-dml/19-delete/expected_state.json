@@ -1,3 +1,5 @@
 [
-  {"total_employees": 3}
+  {"name": "Alice Smith", "active": 1},
+  {"name": "Bob Johnson", "active": 1},
+  {"name": "Charlie Brown", "active": 1}
 ]

@@ -1,0 +1,1 @@
+HAVING is used to filter groups based on aggregate values, whereas WHERE filters rows before grouping.

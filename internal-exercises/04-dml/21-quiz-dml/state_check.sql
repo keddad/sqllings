@@ -1,4 +1,6 @@
+-- Check every employee's final state and verify logs are empty
 SELECT 
-  (SELECT COUNT(*) FROM employees) AS emp_count,
-  (SELECT COUNT(*) FROM logs) AS log_count,
-  (SELECT MIN(salary) FROM employees) AS min_salary;
+  name, role, salary, active,
+  (SELECT COUNT(*) FROM logs) AS logs_remaining
+FROM employees 
+ORDER BY name;

@@ -1,0 +1,1 @@
+Use aggregate functions like MAX(column), MIN(column), and AVG(column).

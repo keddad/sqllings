@@ -1,0 +1,13 @@
+-- Table: sales
+-- Columns: id (INTEGER), product_name (TEXT), category (TEXT), quantity (INTEGER), price (REAL), sale_date (TEXT)
+
+-- QUIZ: Aggregation & Grouping
+-- Create a "Category Performance Report".
+-- Select:
+--   1. The 'category'
+--   2. The total revenue (SUM of quantity * price) aliased as 'total_revenue'.
+--   3. The total quantity sold aliased as 'total_units'.
+-- Group by 'category'.
+-- Only include categories where 'total_revenue' is greater than 100.
+-- Sort by 'total_revenue' in DESCENDING order.
+-- Write your query below:

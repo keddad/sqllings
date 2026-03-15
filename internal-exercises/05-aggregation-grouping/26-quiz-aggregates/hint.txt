@@ -1,0 +1,1 @@
+Combine SUM(quantity * price), GROUP BY, and HAVING for the revenue filter.

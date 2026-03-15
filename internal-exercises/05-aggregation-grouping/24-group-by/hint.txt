@@ -1,0 +1,1 @@
+Use GROUP BY category and SUM(quantity). Sorting by aliases works too.

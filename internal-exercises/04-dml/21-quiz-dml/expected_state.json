@@ -1,3 +1,6 @@
 [
-  {"emp_count": 4, "log_count": 0, "min_salary": 75000.0}
+  {"active": 1, "logs_remaining": 0, "name": "Alice Smith", "role": "Engineer", "salary": 80000.0},
+  {"active": 1, "logs_remaining": 0, "name": "Bob Johnson", "role": "Manager", "salary": 95000.0},
+  {"active": 1, "logs_remaining": 0, "name": "Charlie Brown", "role": "Designer", "salary": 75000.0},
+  {"active": 1, "logs_remaining": 0, "name": "Frank Miller", "role": "Manager", "salary": 90000.0}
 ]

@@ -1,4 +1,6 @@
 [
-  {"name": "Alice Smith", "salary": 88000.0},
-  {"name": "David Wilson", "salary": 90200.0}
+  {"name": "Alice Smith", "role": "Engineer", "salary": 88000.0},
+  {"name": "Bob Johnson", "role": "Manager", "salary": 95000.0},
+  {"name": "Charlie Brown", "role": "Designer", "salary": 70000.0},
+  {"name": "David Wilson", "role": "Engineer", "salary": 90200.0}
 ]

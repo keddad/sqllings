@@ -1,0 +1,1 @@
+Use SELECT COUNT(*) FROM table; to count rows.
