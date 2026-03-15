@@ -1,0 +1,1 @@
+You can execute multiple SQL statements separated by semicolons (;).

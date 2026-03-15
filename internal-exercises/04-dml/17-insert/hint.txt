@@ -1,0 +1,1 @@
+The syntax is: INSERT INTO table_name (col1, col2) VALUES (val1, val2);

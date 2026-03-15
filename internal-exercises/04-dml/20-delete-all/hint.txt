@@ -1,0 +1,1 @@
+To delete all rows, use DELETE FROM table; without a WHERE clause.

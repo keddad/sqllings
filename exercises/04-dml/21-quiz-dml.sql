@@ -1,0 +1,12 @@
+-- Table: employees
+-- Columns: id (INTEGER), name (TEXT), role (TEXT), salary (REAL), active (INTEGER)
+-- Table: logs
+-- Columns: id (INTEGER), message (TEXT), severity (TEXT)
+
+-- QUIZ: Data Manipulation
+-- Perform the following four tasks in order:
+--   1. INSERT a new employee: 'Frank Miller', 'Manager', 90000.0, 1
+--   2. UPDATE all employees with salary < 75000.0, increasing it to 75000.0
+--   3. DELETE all 'Engineer' employees who are NOT active
+--   4. DELETE all entries from the 'logs' table
+-- Write your queries below (separated by semicolons):
