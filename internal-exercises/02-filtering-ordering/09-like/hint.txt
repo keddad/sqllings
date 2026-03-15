@@ -1,0 +1,1 @@
+Use LIKE with % (matches any number of characters). Example: column LIKE '%part%';

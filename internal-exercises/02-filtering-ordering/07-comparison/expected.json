@@ -1,0 +1,6 @@
+[
+  {"id": 1, "name": "Alice Smith", "age": 25, "city": "New York", "join_date": "2023-01-15"},
+  {"id": 2, "name": "Bob Johnson", "age": 30, "city": "Los Angeles", "join_date": "2022-11-20"},
+  {"id": 4, "name": "David Wilson", "age": 25, "city": "New York", "join_date": "2021-05-05"},
+  {"id": 7, "name": "Grace Lee", "age": 28, "city": "Seattle", "join_date": "2022-04-18"}
+]

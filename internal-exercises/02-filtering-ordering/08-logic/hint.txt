@@ -1,0 +1,1 @@
+Use the AND operator to join two conditions in the WHERE clause.

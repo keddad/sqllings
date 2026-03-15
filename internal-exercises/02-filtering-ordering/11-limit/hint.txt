@@ -1,0 +1,1 @@
+Combine ORDER BY with LIMIT N to get top results.

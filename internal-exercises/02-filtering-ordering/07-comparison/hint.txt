@@ -1,0 +1,1 @@
+You can use (age >= 25 AND age <= 30) or simply BETWEEN 25 AND 30.

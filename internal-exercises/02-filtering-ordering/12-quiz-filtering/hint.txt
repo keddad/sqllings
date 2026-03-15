@@ -1,0 +1,1 @@
+Careful with operator precedence! Use parentheses for the OR condition: (city = 'A' OR city = 'B') AND age >= 25.
