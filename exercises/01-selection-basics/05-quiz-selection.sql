@@ -1,3 +1,6 @@
+-- Table: products
+-- Columns: id (INTEGER), name (TEXT), category (TEXT), price (REAL), stock (INTEGER)
+
 -- QUIZ: Selection Basics
 -- Generate an "Inventory Value Report".
 -- Select:
