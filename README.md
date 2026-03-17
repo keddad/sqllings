@@ -1,20 +1,15 @@
 # sqllings
 
-SQL exercises for developers who prefer the terminal. Inspired by `rustlings`.
+SQL exercises for developers who prefer the terminal. Inspired by [rustlings](https://rustlings.rust-lang.org/).
 
 ## The Philosophy
-
-Existing SQL trainers are often overengineered, corporate, or hidden behind heavy web interfaces that get in the way. **sqllings** is a lightweight CLI tool designed for a quick refresh before an interview or a new project. 
-
-- **No Web UI**: Stay in your editor and terminal.
-- **SQLite Driven**: Exercises run against a real, in-memory SQLite instance. 
-- **Standard Focused**: Because we use SQLite, engine-specific features like PostgreSQL's `JSONB` are omitted in favor of standard relational logic.
-- **Focused**: Quizzes and tasks are intentionally kept small to respect your time.
-
-If you want a more narrative, gamified experience, check out [SQL Noir](https://www.sqlnoir.com/).
+I wanted a light and simple tool to solve a bunch of SQL tasks for interview prep. 
+However, it quickly turned out that most existing learning tools are either corporate crap, skip over important bits, or are just unpleasant to use. And so, `sqllings` were born:
+* Simple CLI interface: works fast, doesn't nag you for a credit card or something
+* Covers more or less everything which can be covered with SQLite
+* Tasks are small and focused, you can rehearse a topic without spending 20 minutes of your time figuring out unrelated stuff
 
 ## Usage
-
 Run the wrapper script to see your current progress:
 ```bash
 ./sqllings
@@ -24,7 +19,7 @@ Run the wrapper script to see your current progress:
 - `./sqllings list`: Show all tasks and their current status.
 - `./sqllings verify [name]`: Run your solution against the validator.
 - `./sqllings exec [name]`: Run your SQL and see the raw output (for debugging).
-- `./sqllings hint [name]`: Get a small nudge in the right direction.
+- `./sqllings hint [name]`: Get a nudge in the right direction.
 - `./sqllings reset <name>`: Clear progress for a specific exercise.
 
 ## Workflow
@@ -33,8 +28,6 @@ Run the wrapper script to see your current progress:
 2. Open the `.sql` file, read the table schema and task description.
 3. Write your query.
 4. Run `./sqllings verify` to check your work.
-
-The tool validates either the returned rows (for `SELECT`) or the resulting database state (for `INSERT`/`UPDATE`/`DELETE`).
 
 ## Curriculum
 
@@ -49,3 +42,11 @@ The tool validates either the returned rows (for `SELECT`) or the resulting data
 9. **Migrations**: `ALTER`, Normalization, Denormalization.
 10. **Advanced**: CTEs, Views, Triggers.
 11. **Window Functions**: `ROW_NUMBER`, `RANK`, `PARTITION BY`, `LEAD`/`LAG`.
+
+## What's next?
+* If you want to solve more SQL quizzes, go to [Leetcode](https://leetcode.com/studyplan/top-sql-50/).
+* If you want a more interactive, gamified approach, look at [SQL Noir](https://www.sqlnoir.com/).
+* If you are doing interview prep, read more about distributed databases and Postgres-specific features:
+    * [Article on Write-Ahead-Logs](https://blog.dataengineerthings.org/postgresql-wal-internals-for-data-engineers-ef6229584a99)
+    * [Basic overview of Arrays](https://www.tigerdata.com/learn/understanding-postgresql-array-functions)
+    * [Basic overview of JSONB](https://neon.com/postgresql/postgresql-json-functions/postgresql-jsonb-operators)
