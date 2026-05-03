@@ -17,6 +17,7 @@ Run the wrapper script to see your current progress:
 
 ### Commands
 - `./sqllings list`: Show all tasks and their current status.
+- `./sqllings watch`: Continuously monitor the exercises directory and automatically verify upon saving.
 - `./sqllings verify [name]`: Run your solution against the validator.
 - `./sqllings exec [name]`: Run your SQL and see the raw output (for debugging).
 - `./sqllings hint [name]`: Get a nudge in the right direction.

@@ -25,6 +25,8 @@ enum Commands {
     Hint { name: Option<String> },
     /// Reset progress for an exercise or all
     Reset { name: Option<String> },
+    /// Continuously watch for file changes and verify
+    Watch,
 }
 
 fn main() -> Result<()> {
@@ -138,6 +140,9 @@ fn main() -> Result<()> {
                 }
             }
         }
+        Some(Commands::Watch) => {
+            watch_mode(&exercises, progress_data)?;
+        }
         None => {
             print_summary(&exercises, &progress_data);
             if let Some(next) = find_next_unsolved(&exercises, &progress_data) {
@@ -163,4 +168,70 @@ fn print_summary(exercises: &[models::Exercise], progress: &models::Progress) {
     let percentage = if total > 0 { (solved as f32 / total as f32) * 100.0 } else { 0.0 };
     
     println!("\nProgress: {} / {} exercises solved ({:.1}%)", solved, total, percentage);
+}
+
+fn watch_mode(exercises: &[models::Exercise], mut progress_data: models::Progress) -> Result<()> {
+    use notify_debouncer_mini::{new_debouncer, notify::RecursiveMode};
+    use std::time::Duration;
+    use std::sync::mpsc;
+
+    let (tx, rx) = mpsc::channel();
+    let mut debouncer = new_debouncer(Duration::from_millis(500), tx)?;
+    debouncer.watcher().watch(std::path::Path::new("exercises"), RecursiveMode::Recursive)?;
+
+    // Initial clear screen
+    print!("{}[2J{}[1;1H", 27 as char, 27 as char);
+    println!("{}", "Started watch mode. Waiting for file saves...".green().bold());
+
+    loop {
+        let current = match find_next_unsolved(exercises, &progress_data) {
+            Some(ex) => ex,
+            None => {
+                println!("{}", "🎉 All exercises solved! Congratulations!".green().bold());
+                return Ok(());
+            }
+        };
+
+        println!("\n{} {}", "Watching:".blue().bold(), current.name);
+        println!("Topic: {}", current.topic);
+        println!("File to edit: {}", current.path.display());
+        println!("{}", "-".repeat(50));
+
+        // Wait for next valid event
+        let mut triggered = false;
+        while !triggered {
+            match rx.recv() {
+                Ok(Ok(events)) => {
+                    for event in events {
+                        if event.path.extension().map_or(false, |ext| ext == "sql") {
+                            triggered = true;
+                            break;
+                        }
+                    }
+                }
+                Ok(Err(e)) => println!("Watch error: {:?}", e),
+                Err(e) => {
+                    println!("Channel error: {:?}", e);
+                    return Ok(());
+                }
+            }
+        }
+
+        // Verify the exercise
+        // Clear screen before showing result
+        print!("{}[2J{}[1;1H", 27 as char, 27 as char);
+        println!("Verifying {}...", current.name.blue());
+        match engine::verify_exercise(current, &current.path)? {
+            VerificationResult::Success => {
+                println!("{}", "Success! Exercise solved.".green().bold());
+                progress::mark_as_solved(&mut progress_data, &current.name);
+                progress::save_progress(&progress_data)?;
+                std::thread::sleep(Duration::from_secs(1)); // brief pause before next exercise
+            }
+            VerificationResult::Failure(msg) => {
+                println!("{} {}", "Failure:".red().bold(), msg);
+                println!("\n{}", "Fix the error and save the file to try again.".yellow());
+            }
+        }
+    }
 }
