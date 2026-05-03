@@ -1,7 +1,10 @@
 use clap::{Parser, Subcommand};
 use colored::*;
 use std::fs;
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
 use anyhow::{Result, anyhow};
+use notify::{RecommendedWatcher, RecursiveMode, Watcher, Config as NotifyConfig, Event};
 use sqllings::models::VerificationResult;
 use sqllings::{models, loader, engine, progress};
 
@@ -23,6 +26,8 @@ enum Commands {
     Exec { name: Option<String> },
     /// Show a hint for an exercise
     Hint { name: Option<String> },
+    /// Watch an exercise file and auto-verify on save
+    Watch { name: Option<String> },
     /// Reset progress for an exercise or all
     Reset { name: Option<String> },
 }
@@ -121,6 +126,14 @@ fn main() -> Result<()> {
                 println!("No hint available for this exercise.");
             }
         }
+        Some(Commands::Watch { name }) => {
+            let exercises = loader::find_all_exercises()?;
+            let target = match name {
+                Some(n) => exercises.iter().find(|e| e.name == n).ok_or_else(|| anyhow!("Exercise not found: {}", n))?.clone(),
+                None => find_next_unsolved(&exercises, &progress_data).ok_or_else(|| anyhow!("No pending exercises!"))?.clone(),
+            };
+            watch_exercise(target, &exercises)?;
+        }
         Some(Commands::Reset { name }) => {
             match name {
                 Some(n) => {
@@ -163,4 +176,81 @@ fn print_summary(exercises: &[models::Exercise], progress: &models::Progress) {
     let percentage = if total > 0 { (solved as f32 / total as f32) * 100.0 } else { 0.0 };
     
     println!("\nProgress: {} / {} exercises solved ({:.1}%)", solved, total, percentage);
+}
+
+fn watch_exercise(start_exercise: models::Exercise, all_exercises: &[models::Exercise]) -> Result<()> {
+    let (tx, rx) = mpsc::channel();
+
+    let mut watcher = RecommendedWatcher::new(
+        move |res: Result<Event, notify::Error>| {
+            if let Ok(event) = res {
+                let _ = tx.send(event);
+            }
+        },
+        NotifyConfig::default().with_poll_interval(Duration::from_millis(200)),
+    )?;
+
+    let mut current = start_exercise;
+    let mut progress_data = progress::load_progress();
+
+    loop {
+        let watch_dir = current.path.parent().unwrap_or_else(|| std::path::Path::new("."));
+        watcher.watch(watch_dir, RecursiveMode::NonRecursive)?;
+
+        println!("\n{} Watching {}", "⟳".cyan(), current.name.blue().bold());
+        println!("  Topic: {}", current.topic);
+        println!("  Path:  {}", current.path.display());
+        println!("\n  Save the file to verify. Press Ctrl+C to exit.");
+
+        let file_name = current.path.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
+        let mut last_fire = Instant::now();
+
+        loop {
+            let event = rx.recv_timeout(Duration::from_secs(1));
+
+            match event {
+                Ok(ev) => {
+                    let is_our_file = ev.paths.iter().any(|p| {
+                        p.file_name().map(|f| f.to_string_lossy() == file_name).unwrap_or(false)
+                    });
+
+                    if !is_our_file {
+                        continue;
+                    }
+
+                    if last_fire.elapsed() < Duration::from_millis(300) {
+                        continue;
+                    }
+                    last_fire = Instant::now();
+
+                    print!("\x1B[2J\x1B[H");
+                    println!("{} Verifying {}...", "⟳".cyan(), current.name.blue());
+
+                    match engine::verify_exercise(&current, &current.path)? {
+                        VerificationResult::Success => {
+                            println!("{}", "✓ Success! Exercise solved.".green().bold());
+                            progress::mark_as_solved(&mut progress_data, &current.name);
+                            progress::save_progress(&progress_data)?;
+
+                            if let Some(next) = find_next_unsolved(all_exercises, &progress_data) {
+                                println!("\n{} Advancing to next exercise: {}", "→".cyan(), next.name.blue().bold());
+                                let _ = watcher.unwatch(watch_dir);
+                                current = next.clone();
+                                break;
+                            } else {
+                                println!("\n{} All exercises solved!", "★".green().bold());
+                                return Ok(());
+                            }
+                        }
+                        VerificationResult::Failure(msg) => {
+                            println!("{} {}\n", "✗ Failure:".red().bold(), msg);
+                            println!("  {} Watching {} — save to retry.", "⟳".cyan(), current.name.blue());
+                        }
+                    }
+                }
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(mpsc::RecvTimeoutError::Disconnected) => return Err(anyhow!("File watcher disconnected")),
+            }
+        }
+    }
 }
