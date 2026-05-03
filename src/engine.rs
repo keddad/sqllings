@@ -4,6 +4,8 @@ use std::fs;
 use std::path::Path;
 use anyhow::Result;
 use crate::models::{Exercise, VerificationResult};
+use comfy_table::Table;
+use colored::*;
 
 pub fn execute_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Vec<JsonValue>> {
     let conn = Connection::open_in_memory()?;
@@ -124,9 +126,11 @@ pub fn verify_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Verific
 
         if !json_equal(&actual_json, &expected_json) {
             return Ok(VerificationResult::Failure(format!(
-                "Output mismatch.\nExpected: {}\nGot: {}",
-                serde_json::to_string_pretty(&expected_json)?,
-                serde_json::to_string_pretty(&actual_json)?
+                "Output mismatch.\n\n{}\n{}\n\n{}\n{}",
+                "Expected:".green().bold(),
+                render_json_table(&expected_json),
+                "Got:".red().bold(),
+                render_json_table(&actual_json)
             )));
         }
     } else {
@@ -178,14 +182,53 @@ pub fn verify_exercise(exercise: &Exercise, sql_to_run: &Path) -> Result<Verific
 
         if !json_equal(&actual_state_json, &expected_state_json) {
             return Ok(VerificationResult::Failure(format!(
-                "Database state mismatch after execution.\nExpected: {}\nGot: {}",
-                serde_json::to_string_pretty(&expected_state_json)?,
-                serde_json::to_string_pretty(&actual_state_json)?
+                "Database state mismatch after execution.\n\n{}\n{}\n\n{}\n{}",
+                "Expected State:".green().bold(),
+                render_json_table(&expected_state_json),
+                "Got State:".red().bold(),
+                render_json_table(&actual_state_json)
             )));
         }
     }
 
     Ok(VerificationResult::Success)
+}
+
+fn render_json_table(results: &[JsonValue]) -> String {
+    if results.is_empty() {
+        return "No rows".to_string();
+    }
+
+    let mut table = Table::new();
+    table.load_preset(comfy_table::presets::UTF8_FULL);
+
+    let first_row = match results.first().and_then(|v| v.as_object()) {
+        Some(obj) => obj,
+        None => return "Error: Not an object".to_string(),
+    };
+    
+    let headers: Vec<String> = first_row.keys().cloned().collect();
+    table.set_header(&headers);
+
+    for row in results {
+        if let Some(obj) = row.as_object() {
+            let mut cells = Vec::new();
+            for h in &headers {
+                let val = obj.get(h).unwrap_or(&JsonValue::Null);
+                let formatted = match val {
+                    JsonValue::Null => "NULL".to_string(),
+                    JsonValue::Bool(b) => b.to_string(),
+                    JsonValue::Number(n) => n.to_string(),
+                    JsonValue::String(s) => s.clone(),
+                    _ => "...".to_string(),
+                };
+                cells.push(formatted);
+            }
+            table.add_row(cells);
+        }
+    }
+
+    table.to_string()
 }
 
 fn json_equal(a: &impl serde::Serialize, b: &impl serde::Serialize) -> bool {
