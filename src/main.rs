@@ -1,6 +1,10 @@
 use clap::{Parser, Subcommand};
 use colored::*;
+use notify::RecursiveMode;
+use notify_debouncer_mini::{new_debouncer, DebounceEventResult};
 use std::fs;
+use std::sync::mpsc;
+use std::time::Duration;
 use anyhow::{Result, anyhow};
 use sqllings::models::VerificationResult;
 use sqllings::{models, loader, engine, progress};
@@ -25,6 +29,8 @@ enum Commands {
     Hint { name: Option<String> },
     /// Reset progress for an exercise or all
     Reset { name: Option<String> },
+    /// Watch an exercise and auto-verify on file changes
+    Watch { name: Option<String> },
 }
 
 fn main() -> Result<()> {
@@ -138,6 +144,15 @@ fn main() -> Result<()> {
                 }
             }
         }
+        Some(Commands::Watch { name }) => {
+            let start_idx = match name {
+                Some(n) => exercises.iter().position(|e| e.name == n)
+                    .ok_or_else(|| anyhow!("Exercise not found: {}", n))?,
+                None => find_next_unsolved_idx(&exercises, &progress_data, 0)
+                    .ok_or_else(|| anyhow!("No pending exercises!"))?,
+            };
+            watch_exercises(&exercises, &mut progress_data, start_idx)?;
+        }
         None => {
             print_summary(&exercises, &progress_data);
             if let Some(next) = find_next_unsolved(&exercises, &progress_data) {
@@ -163,4 +178,69 @@ fn print_summary(exercises: &[models::Exercise], progress: &models::Progress) {
     let percentage = if total > 0 { (solved as f32 / total as f32) * 100.0 } else { 0.0 };
     
     println!("\nProgress: {} / {} exercises solved ({:.1}%)", solved, total, percentage);
+}
+
+fn find_next_unsolved_idx(exercises: &[models::Exercise], progress: &models::Progress, start: usize) -> Option<usize> {
+    exercises[start..]
+        .iter()
+        .position(|e| !progress::is_solved(progress, &e.name))
+        .map(|offset| start + offset)
+}
+
+fn clear_screen() {
+    print!("\x1B[2J\x1B[1;1H");
+}
+
+fn watch_exercises(exercises: &[models::Exercise], progress: &mut models::Progress, start_idx: usize) -> Result<()> {
+    let mut current_idx = start_idx;
+
+    loop {
+        let exercise = &exercises[current_idx];
+        clear_screen();
+        println!("{}", "Watching file changes... (Ctrl+C to stop)".blue().bold());
+        println!("Exercise: {} ({})", exercise.name.blue().bold(), exercise.topic);
+        println!("Path: {}", exercise.path.display());
+
+        let (tx, rx) = mpsc::channel::<DebounceEventResult>();
+        let mut debouncer = new_debouncer(Duration::from_millis(500), tx)?;
+        debouncer.watcher().watch(&exercise.path, RecursiveMode::NonRecursive)?;
+
+        for result in &rx {
+            let events = match result {
+                Ok(events) => events,
+                Err(e) => {
+                    eprintln!("Watch error: {:?}", e);
+                    continue;
+                }
+            };
+
+            if events.is_empty() {
+                continue;
+            }
+
+            match engine::verify_exercise(exercise, &exercise.path)? {
+                VerificationResult::Success => {
+                    clear_screen();
+                    println!("{}", "✓ Success! Exercise solved.".green().bold());
+                    progress::mark_as_solved(progress, &exercise.name);
+                    progress::save_progress(progress)?;
+
+                    if let Some(next_idx) = find_next_unsolved_idx(exercises, progress, current_idx + 1) {
+                        current_idx = next_idx;
+                        break;
+                    } else {
+                        println!("{}", "All exercises solved!".green().bold());
+                        return Ok(());
+                    }
+                }
+                VerificationResult::Failure(msg) => {
+                    clear_screen();
+                    println!("{} {}", "✗ Failure:".red().bold(), msg);
+                    println!("\n{}", "Watching file changes... (Ctrl+C to stop)".blue().bold());
+                    println!("Exercise: {} ({})", exercise.name.blue().bold(), exercise.topic);
+                    println!("Path: {}", exercise.path.display());
+                }
+            }
+        }
+    }
 }
