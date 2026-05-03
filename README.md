@@ -18,6 +18,7 @@ Run the wrapper script to see your current progress:
 ### Commands
 - `./sqllings list`: Show all tasks and their current status.
 - `./sqllings verify [name]`: Run your solution against the validator.
+- `./sqllings watch [name]`: Watch the file and auto-verify on every save.
 - `./sqllings exec [name]`: Run your SQL and see the raw output (for debugging).
 - `./sqllings hint [name]`: Get a nudge in the right direction.
 - `./sqllings reset <name>`: Clear progress for a specific exercise.
@@ -28,6 +29,15 @@ Run the wrapper script to see your current progress:
 2. Open the `.sql` file, read the table schema and task description.
 3. Write your query.
 4. Run `./sqllings verify` to check your work.
+
+### Watch mode
+
+For a smoother flow, run `./sqllings watch` instead. It watches the current exercise file and auto-verifies every time you save. When you solve an exercise, it automatically advances to the next one:
+
+```bash
+./sqllings watch          # watch the next unsolved exercise
+./sqllings watch <name>   # watch a specific exercise
+```
 
 ## Curriculum
 
